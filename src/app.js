@@ -28,7 +28,7 @@ export function createServer({ db, env = process.env }) {
       if (path === "/") {
         const { rows } = await db.query("SELECT message FROM greetings ORDER BY id");
         const items = rows.map((r) => `<li>${escapeHtml(r.message)}</li>`).join("");
-        return send(res, 200, "text/html; charset=utf-8", `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>JEV staging demo</title></head><body><h1>JEV staging demo</h1><ul>${items}</ul></body></html>`);
+        return send(res, 200, "text/html; charset=utf-8", `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>JEV staging demo</title></head><body><h1>JEV staging demo</h1><p>Total de saludos: ${rows.length}</p><ul>${items}</ul></body></html>`);
       }
       return send(res, 404, "text/plain", "not found");
     } catch {
