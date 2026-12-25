@@ -47,6 +47,13 @@ test("/ lista los saludos escapados", async () => {
   });
 });
 
+test("/ muestra cuántos saludos hay", async () => {
+  await withServer(fakeDb(), async (base) => {
+    const html = await (await fetch(base)).text();
+    assert.match(html, /Total de saludos: 2</);
+  });
+});
+
 test("ruta desconocida 404", async () => {
   await withServer(fakeDb(), async (base) => {
     assert.equal((await fetch(`${base}/nada`)).status, 404);
