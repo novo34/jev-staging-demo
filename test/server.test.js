@@ -14,10 +14,10 @@ async function withServer(db, fn) {
   }
 }
 
-const fakeDb = (tableExists = true) => ({
+const fakeDb = (tableExists = true, messages = ["Hola <JEV>", "Segundo"]) => ({
   async query(sql) {
     if (sql.includes("to_regclass")) return { rows: [{ t: tableExists ? "greetings" : null }] };
-    if (sql.includes("FROM greetings")) return { rows: [{ message: "Hola <JEV>" }, { message: "Segundo" }] };
+    if (sql.includes("FROM greetings")) return { rows: messages.map((message) => ({ message })) };
     return { rows: [{ "?column?": 1 }] };
   }
 });
@@ -45,6 +45,16 @@ test("/ lista los saludos escapados", async () => {
     assert.match(html, /JEV staging demo/);
     assert.match(html, /<li>Hola &lt;JEV&gt;<\/li>/);
   });
+});
+
+test("/ muestra el total de saludos", async () => {
+  for (const messages of [[], ["Uno", "Dos", "Tres"]]) {
+    await withServer(fakeDb(true, messages), async (base) => {
+      const res = await fetch(base);
+      assert.equal(res.status, 200);
+      assert.match(await res.text(), new RegExp(`Total de saludos: ${messages.length}<`));
+    });
+  }
 });
 
 test("ruta desconocida 404", async () => {
